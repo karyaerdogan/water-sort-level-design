@@ -12,7 +12,7 @@ def validate(level, capacity):
     problems = []
     for colour, count in counts.items():
         if count != capacity:
-            problems.append(f"Colour {colour!r} appears {count} times, expected {capacity}")
+            problems.append(f"Colour '{colour}' appears {count} times, expected {capacity}")
     if problems:
         raise ValueError("; ".join(problems))
 
@@ -60,7 +60,7 @@ def next_states(state, capacity):
     return states
 
 
-def analyse(level, capacity=4, max_states=1_000_000):
+def analyse(level, capacity=4):
     validate(level, capacity)
     free_slots = 0
     for bottle in level:
@@ -69,7 +69,7 @@ def analyse(level, capacity=4, max_states=1_000_000):
     # Forward BFS
     start = canonical(level)
     distance = {start: 0}
-    parents = {start: []}  
+    parents = {start: []}
     solved_states = []
     min_pours = None
     queue = deque([start])
@@ -81,8 +81,6 @@ def analyse(level, capacity=4, max_states=1_000_000):
                 min_pours = distance[state]
         for new_state in next_states(state, capacity):
             if new_state not in distance:
-                if len(distance) >= max_states:
-                    raise RuntimeError(f"Stopped: more than {max_states} reachable states")
                 distance[new_state] = distance[state] + 1
                 parents[new_state] = []
                 queue.append(new_state)
@@ -116,8 +114,3 @@ def analyse(level, capacity=4, max_states=1_000_000):
         "free_slots": free_slots,
         "first_move_traps": first_move_traps,
     }
-
-
-if __name__ == "__main__":
-    level = [["R", "B", "R", "G"], ["G", "B", "G", "R"], ["B", "R", "B", "G"], [], []]
-    print(analyse(level))
