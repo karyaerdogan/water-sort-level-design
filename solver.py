@@ -98,12 +98,23 @@ def analyse(level, capacity=4, max_states=1_000_000):
                 can_finish.add(parent)
                 queue.append(parent)
 
+    # A first pour is a trap if the solution can no longer be reached from it.
+    first_pours = set(next_states(start, capacity))
+    traps = 0
+    for state in first_pours:
+        if state not in can_finish:
+            traps += 1
+    first_move_traps = 0.0
+    if first_pours:
+        first_move_traps = traps / len(first_pours)
+
     return {
         "solvable": min_pours is not None,
         "min_pours": min_pours,
         "reachable_states": len(distance),
         "dead_end_ratio": 1 - len(can_finish) / len(distance),
         "free_slots": free_slots,
+        "first_move_traps": first_move_traps,
     }
 
 
